@@ -165,11 +165,11 @@ export default function App() {
 
           try {
             const trackRes = await orderApi.getTrackingStatus(trackingId);
-            const status = trackRes.data?.status || '';
+            const trackingStatus = trackRes.data?.trackingStatus || trackRes.data?.status || '';
+            const orderId = trackRes.data?.orderId || (trackingStatus.startsWith('SUCCESS:') ? trackingStatus.split(':')[1] : null);
 
-            if (status.startsWith('SUCCESS:')) {
+            if (trackingStatus === 'SUCCESS' || trackingStatus.startsWith('SUCCESS:')) {
               clearInterval(intervalId);
-              const orderId = status.split(':')[1];
               setOrderPipelineStep(3); // Step 3: Complete
               setCreatedOrder({
                 id: orderId,
@@ -182,7 +182,7 @@ export default function App() {
               setIsOrdering(false);
               fetchActiveFlashSale();
               fetchMyOrders();
-            } else if (status === 'FAILED') {
+            } else if (trackingStatus === 'FAILED') {
               clearInterval(intervalId);
               addToast('Đơn hàng không thể hoàn tất do sự cố kho', 'error');
               setProgressModalOpen(false);

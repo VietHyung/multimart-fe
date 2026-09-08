@@ -75,14 +75,16 @@ export const MyOrdersModal = ({
             </div>
           ) : (
             <div className="space-y-3">
-              {orders.map((order) => (
+              {orders.map((order) => {
+                const orderIdentifier = order.orderId || order.id;
+                return (
                 <div 
-                  key={order.id}
+                  key={orderIdentifier}
                   className="bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-100/70 transition-colors">
                   
                   <div className="space-y-1.5">
                     <div className="flex items-center space-x-2">
-                      <span className="font-bold text-slate-800 text-sm">#{order.id}</span>
+                      <span className="font-bold text-slate-800 text-sm">#{orderIdentifier}</span>
                       
                       {/* Status Badge */}
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
@@ -97,7 +99,7 @@ export const MyOrdersModal = ({
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-slate-700">{order.productName}</p>
+                    <p className="text-xs font-semibold text-slate-700">{order.productName || 'Sản phẩm Flash Sale'}</p>
                     <div className="text-[11px] text-slate-500 flex items-center space-x-3">
                       <span>Số lượng: <strong>{order.quantity}</strong></span>
                       <span>Tổng: <strong className="text-red-600 font-bold">{formatVND(order.totalPrice)}</strong></span>
@@ -109,7 +111,7 @@ export const MyOrdersModal = ({
                   <div className="flex items-center space-x-2 self-end sm:self-center">
                     {order.status === 'PENDING' ? (
                       <button 
-                        onClick={() => onPayOrder(order.id)}
+                        onClick={() => onPayOrder(orderIdentifier)}
                         disabled={isPaying}
                         className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition-all flex items-center space-x-1.5">
                         <CreditCard className="w-3.5 h-3.5" />
@@ -128,7 +130,8 @@ export const MyOrdersModal = ({
                   </div>
 
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
