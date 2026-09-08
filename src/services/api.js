@@ -63,6 +63,7 @@ export const authApi = {
 export const productApi = {
   getProducts: (page = 0, size = 12) => apiClient.get(`/api/v1/products?page=${page}&size=${size}`),
   getProductById: (id) => apiClient.get(`/api/v1/products/${id}`),
+  createProduct: (data) => apiClient.post('/api/v1/products', data),
 };
 
 export const flashSaleApi = {

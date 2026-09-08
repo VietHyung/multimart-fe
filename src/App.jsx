@@ -9,7 +9,7 @@ import { AuthModal } from './components/AuthModal';
 import { AdminModal } from './components/AdminModal';
 import { useAuth } from './context/AuthContext';
 import { flashSaleApi, productApi, orderApi } from './services/api';
-import { Zap, ShoppingBag, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
+import { Zap, ShoppingBag, CheckCircle, AlertCircle, AlertTriangle, Info, PlusCircle } from 'lucide-react';
 
 /**
  * =========================================================================
@@ -284,7 +284,15 @@ export default function App() {
                 Danh Mục Sản Phẩm Toàn Sàn
               </h2>
             </div>
-            <span className="text-xs text-slate-500">Tất cả sản phẩm thông thường</span>
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={() => setAdminModalOpen(true)}
+                className="px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center space-x-1.5 transition-all border border-indigo-200 shadow-xs active:scale-98">
+                <PlusCircle className="w-4 h-4 text-indigo-600" />
+                <span>➕ Thêm Sản Phẩm Mới</span>
+              </button>
+              <span className="text-xs text-slate-500 hidden sm:inline">Tất cả sản phẩm thông thường</span>
+            </div>
           </div>
 
           {productsLoading ? (
@@ -355,6 +363,9 @@ export default function App() {
         onSuccess={(msg) => addToast(msg, 'success')}
         onError={(msg) => addToast(msg, 'error')}
         onWarmUpSuccess={fetchActiveFlashSale}
+        onProductCreated={(newProduct) => {
+          setProducts((prev) => [newProduct, ...prev]);
+        }}
       />
 
       {/* 5. Floating Toast Notifications */}
