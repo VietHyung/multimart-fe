@@ -70,7 +70,17 @@ export default function App() {
     try {
       const res = await flashSaleApi.getActiveEvents();
       if (res.data && res.data.length > 0) {
-        setActiveEvent(res.data[0]);
+        const event = res.data[0];
+        if (!event.products || event.products.length === 0) {
+          try {
+            const detailRes = await flashSaleApi.getEventDetails(event.id);
+            setActiveEvent(detailRes.data || event);
+          } catch (e) {
+            setActiveEvent(event);
+          }
+        } else {
+          setActiveEvent(event);
+        }
       } else {
         setActiveEvent(null);
       }
