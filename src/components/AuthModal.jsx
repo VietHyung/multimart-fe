@@ -32,7 +32,7 @@ export const AuthModal = ({ isOpen, onClose, initialTab = 'login', onSuccess, on
     if (type === 'buyer') {
       setLoginForm({ email: 'buyer@multimart.com', password: '123456' });
     } else {
-      setLoginForm({ email: 'admin@multimart.com', password: 'Admin@123456' });
+      setLoginForm({ email: 'admin@multimart.com', password: 'admin123' });
     }
   };
 

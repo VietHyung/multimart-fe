@@ -40,7 +40,7 @@ export const AdminModal = ({
   // Đăng nhập nhanh tài khoản Admin
   const handleQuickAdminLogin = async () => {
     try {
-      await login({ email: 'admin@multimart.com', password: 'Admin@123456' });
+      await login({ email: 'admin@multimart.com', password: 'admin123' });
       onSuccess('Đã đăng nhập thành công quyền Quản Trị Viên (Admin)');
     } catch (err) {
       onError(err.message || 'Đăng nhập admin thất bại');
