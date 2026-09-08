@@ -10,7 +10,7 @@ export default defineConfig({
       // Tự động proxy toàn bộ các request /api sang Spring Boot Backend 8080
       // Giúp Frontend gọi /api/v1/... mà không bao giờ gặp lỗi CORS khi phát triển
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://127.0.0.1:8080',
         changeOrigin: true,
         secure: false,
       }
