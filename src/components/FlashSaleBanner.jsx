@@ -9,7 +9,7 @@ import { useCountdown } from '../hooks/useCountdown';
  * Component FlashSaleBanner sử dụng useCountdown để nhận lại các giá trị
  * { hours, minutes, seconds } và tự động cập nhật lại giao diện mỗi khi giây đếm lùi.
  */
-export const FlashSaleBanner = ({ activeEvent, onOpenAdminModal, onExpire }) => {
+export const FlashSaleBanner = ({ activeEvent, onExpire }) => {
   const remainingSeconds = activeEvent?.remainingSeconds || 0;
   const { hours, minutes, seconds } = useCountdown(remainingSeconds, onExpire);
 
@@ -68,12 +68,7 @@ export const FlashSaleBanner = ({ activeEvent, onOpenAdminModal, onExpire }) => 
         ) : (
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center min-w-[280px]">
             <CalendarX className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-            <p className="text-xs text-slate-400 mb-3">Hiện chưa có sự kiện Flash Sale nào đang mở bán.</p>
-            <button 
-              onClick={onOpenAdminModal}
-              className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow transition-all">
-              Mở Công Cụ Tạo Sự Kiện
-            </button>
+            <p className="text-xs text-slate-400">Hiện chưa có sự kiện Flash Sale nào đang mở bán. Hãy quay lại sau!</p>
           </div>
         )}
 

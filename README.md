@@ -1,90 +1,83 @@
-# MULTIMART FRONTEND (REACT 18 + VITE + TAILWIND CSS)
+# MultiMart Storefront (`multimart-fe`)
 
-Chào mừng bạn đến với dự án giao diện người dùng **MultiMart** được xây dựng bằng **React 18** và **Vite**!
-Dự án được thiết kế chuyên biệt để vừa phục vụ trải nghiệm thực tế sàn TMĐT chịu tải cao, vừa đóng vai trò là **tài liệu học tập React từ cơ bản đến nâng cao**.
+Giao diện mua sắm dành riêng cho khách hàng trên nền tảng thương mại điện tử **MultiMart**, xây dựng bằng **React 18**, **Vite 6**, **Tailwind CSS** và **Axios**.  
+*(Phần quản trị Admin đã được tách hoàn toàn sang ứng dụng riêng `multimart-admin` tại cổng `5174` để đảm bảo bảo mật và trải nghiệm tách biệt).*
 
 ---
 
-## 1. Hướng Dẫn Khởi Chạy Nhanh
+## 1. Tính Năng Chính Trên Storefront
 
-### Bước 1: Khởi động Backend Spring Boot
-Mở một cửa sổ Terminal (PowerShell) thứ nhất:
-```powershell
-cd E:\CodingProd\MultiMart\MultiMart
-$env:JAVA_HOME = "C:\Users\hyunnah\.jdks\ms-17.0.20.1"
-.\mvnw.cmd spring-boot:run
+- **Trang Chủ & Khám Phá Sản Phẩm**:
+  - Lọc sản phẩm theo danh mục, tìm kiếm theo từ khóa, xem chi tiết sản phẩm kèm **đánh giá & nhận xét (`ProductDetailModal`)** từ người mua thực tế.
+  - **Flash Sale Countdown**: Thanh đếm ngược thời gian thực, hiển thị thanh tiến độ tồn kho chớp nhoáng và đặt hàng trực tiếp hoặc theo dõi tiến trình xử lý (`OrderProgressModal`).
+- **Luồng Mua Hàng Đa Trang Chuyên Biệt (`src/pages/`)**:
+  - **`CartPage`**: Giỏ hàng riêng đồng bộ DB, tăng/giảm số lượng, xóa sản phẩm, chọn sản phẩm thanh toán.
+  - **`CheckoutPage`**: Chọn hoặc thêm địa chỉ giao hàng từ Sổ địa chỉ, hỗ trợ **tách kiện giao hàng tới nhiều địa chỉ**, áp dụng **Voucher giảm giá**, chọn phương thức thanh toán (`COD`, `MOMO`, `VNPAY`).
+  - **`PaymentPage`**: Hiển thị mã **VietQR động** đúng số tiền & nội dung chuyển khoản (`MM <orderCode>`), tự động polling trạng thái thanh toán (hỗ trợ đối soát qua SePay API hoặc nút kiểm tra giao dịch).
+  - **`OrderSuccessPage`**: Màn hình xác nhận đặt hàng/thanh toán thành công hiển thị mã đơn hàng và điều hướng nhanh sang chi tiết đơn hoặc trang chủ.
+- **Theo Dõi Đơn Hàng & Thanh Trạng Thái Kiểu Shopee**:
+  - **`OrdersPage`**: Danh sách lịch sử đơn hàng & trạng thái thanh toán / giao nhận.
+  - **`OrderDetailPage`**: Tích hợp **`OrderTimelineStepper`** 5 bước trực quan (`Đặt Hàng` → `Đã/Xác Nhận Thanh Toán` → `Đã Đóng Gói` → `Đang Giao Hàng` → `Hoàn Tất`), hiển thị chi tiết từng kiện vận chuyển (`Shipment`), hủy đơn hoặc hủy từng kiện khi còn ở trạng thái cho phép.
+- **Trung Tâm Tài Khoản (`AccountPage`)**:
+  - Xem & chỉnh sửa thông tin cá nhân, sổ địa chỉ giao hàng, đổi mật khẩu, xem điểm thưởng và tự xóa tài khoản (soft-delete).
+
+---
+
+## 2. Cấu Trúc Thư Mục
+
+```text
+multimart-fe/
+├── vite.config.js                 # Proxy /api & /uploads sang Backend 8080
+├── tailwind.config.js
+└── src/
+    ├── App.jsx                    # Điều hướng đa màn hình Storefront
+    ├── context/
+    │   └── AuthContext.jsx        # Quản lý đăng nhập, refresh token & thông tin user
+    ├── hooks/
+    │   └── useCountdown.js        # Custom Hook đếm ngược Flash Sale
+    ├── services/
+    │   └── api.js                 # Axios Client + Interceptor
+    ├── components/
+    │   ├── Navbar.jsx             # Thanh điều hướng Storefront & badge giỏ hàng
+    │   ├── AuthModal.jsx          # Đăng nhập / Đăng ký khách hàng
+    │   ├── ProductCard.jsx        # Thẻ sản phẩm
+    │   ├── ProductDetailModal.jsx # Chi tiết sản phẩm & đánh giá (Reviews)
+    │   ├── FlashSaleBanner.jsx
+    │   ├── FlashSaleCard.jsx
+    │   ├── OrderProgressModal.jsx # Theo dõi xử lý đơn Flash Sale realtime
+    │   └── OrderTimelineStepper.jsx # Thanh trạng thái đơn hàng 5 bước kiểu Shopee
+    └── pages/
+        ├── CartPage.jsx           # Trang giỏ hàng riêng
+        ├── CheckoutPage.jsx       # Trang checkout (địa chỉ, tách kiện, voucher, payment)
+        ├── PaymentPage.jsx        # Trang quét VietQR & đối soát tự động
+        ├── OrderSuccessPage.jsx   # Trang đặt hàng thành công
+        ├── OrdersPage.jsx         # Lịch sử đơn hàng
+        ├── OrderDetailPage.jsx    # Chi tiết đơn hàng & kiện giao hàng
+        └── AccountPage.jsx        # Hồ sơ cá nhân, sổ địa chỉ, đổi mật khẩu, xóa tài khoản
 ```
-*(Backend sẽ lắng nghe tại `http://localhost:8080`)*
 
-### Bước 2: Khởi động Frontend React
-Mở một cửa sổ Terminal thứ hai:
+---
+
+## 3. Hướng Dẫn Khởi Chạy Nhanh
+
+### Yêu cầu
+- **Node.js 18+**
+- **MultiMart Backend** đang chạy tại `http://localhost:8080`
+
+### Cài đặt & Khởi chạy
 ```powershell
-cd E:\CodingProd\MultiMart\multimart-fe
+cd multimart-fe
+npm install
 npm run dev
 ```
-*(Vite Dev Server sẽ khởi chạy tại `http://localhost:5173`)*
 
-Mở trình duyệt truy cập: **`http://localhost:5173`**
+Truy cập Storefront tại: **`http://localhost:5173`**
 
----
-
-## 2. Bản Đồ Thư Mục & Các Bài Học React
-
-```
-multimart-fe/
-├── vite.config.js               # Cấu hình Proxy chuyển tiếp /api sang Backend 8080 (Tránh lỗi CORS)
-├── tailwind.config.js           # Cấu hình bảng màu giao diện TMĐT (Red/Orange)
-└── src/
-    ├── main.jsx                 # [BÀI HỌC 1]: React Concurrent Root & Provider Pattern
-    ├── App.jsx                  # [BÀI HỌC 2]: Root Component, State Management & Polling Interval
-    ├── index.css                # [BÀI HỌC 3]: Tailwind Directives & CSS Keyframe Animations
-    ├── context/
-    │   └── AuthContext.jsx      # [BÀI HỌC 4]: React Context API chia sẻ User State toàn cục
-    ├── hooks/
-    │   └── useCountdown.js      # [BÀI HỌC 5]: Custom Hook tái sử dụng logic đếm ngược giây
-    ├── services/
-    │   └── api.js               # [BÀI HỌC 6]: Axios Client với Request/Response Interceptor
-    └── components/
-        ├── Navbar.jsx           # [BÀI HỌC 7]: Props destructuring & Conditional Rendering
-        ├── FlashSaleBanner.jsx  # [BÀI HỌC 8]: Sử dụng Custom Hook đếm ngược thời gian thực
-        ├── FlashSaleCard.jsx    # [BÀI HỌC 9]: Hiển thị dữ liệu, thanh tiến độ kho & xử lý sự kiện
-        ├── ProductCard.jsx      # [BÀI HỌC 10]: Thẻ sản phẩm tái sử dụng
-        ├── OrderProgressModal.jsx # [BÀI HỌC 11]: Trực quan hóa tiến trình 3 bước & Polling RabbitMQ
-        ├── MyOrdersModal.jsx    # [BÀI HỌC 12]: Render danh sách động bằng .map() & đếm 15 phút
-        ├── AuthModal.jsx        # [BÀI HỌC 13]: Controlled Form Components (useState + e.preventDefault)
-        └── AdminModal.jsx       # [BÀI HỌC 14]: Tương tác gọi API Quản trị & Cache Warm-Up
+### Build Production
+```powershell
+npm run build
 ```
 
----
-
-## 3. Các Khái Niệm Cốt Lõi Được Áp Dụng Trong Code
-
-1. **JSX (JavaScript XML)**:
-   Cú pháp kết hợp giữa HTML và JavaScript. Bạn có thể mở dấu ngoặc nhọn `{}` bất cứ lúc nào trong JSX để nhúng biểu thức JavaScript, biến hoặc hàm.
-
-2. **`useState` (Quản lý Trạng thái Cục bộ)**:
-   Ví dụ trong [AuthModal.jsx](file:///E:/CodingProd/MultiMart/multimart-fe/src/components/AuthModal.jsx):
-   ```jsx
-   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
-   ```
-   Khi giá trị `loginForm` thay đổi qua `setLoginForm`, React tự động vẽ lại (re-render) Component với dữ liệu mới.
-
-3. **`useEffect` (Quản lý Tác vụ Phụ - Side Effects)**:
-   Ví dụ trong [useCountdown.js](file:///E:/CodingProd/MultiMart/multimart-fe/src/hooks/useCountdown.js):
-   ```jsx
-   useEffect(() => {
-     const timerId = setInterval(() => { ... }, 1000);
-     return () => clearInterval(timerId); // Cleanup function tránh rò rỉ bộ nhớ
-   }, [timeLeft]);
-   ```
-
-4. **React Context API (`useContext`)**:
-   Ví dụ trong [AuthContext.jsx](file:///E:/CodingProd/MultiMart/multimart-fe/src/context/AuthContext.jsx):
-   Cung cấp `currentUser`, `isLoggedIn`, `login`, `logout` cho mọi Component mà không cần truyền qua từng tầng Props (chống Prop Drilling).
-
-5. **Custom Hook (`useCountdown`)**:
-   Tự đóng gói logic đếm ngược thời gian thành một Hook riêng để dùng chung cho cả Flash Sale Banner và Đơn hàng 15 phút.
-
-6. **Vite Proxy (Kết nối Backend)**:
-   Trong [vite.config.js](file:///E:/CodingProd/MultiMart/multimart-fe/vite.config.js):
-   Mọi request `/api/...` từ trình duyệt được Vite tự động chuyển tiếp tới `http://localhost:8080`. Nhờ đó bạn không bao giờ gặp lỗi CORS khi phát triển cục bộ.
+### Tài khoản Khách hàng mẫu
+- **Email**: `buyer@multimart.com`
+- **Mật khẩu**: `123456`

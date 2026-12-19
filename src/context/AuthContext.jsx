@@ -47,6 +47,9 @@ export const AuthProvider = ({ children }) => {
     if (res.data && res.data.accessToken) {
       const user = res.data.user || {};
       localStorage.setItem('multimart_token', res.data.accessToken);
+      if (res.data.refreshToken) {
+        localStorage.setItem('multimart_refresh_token', res.data.refreshToken);
+      }
       localStorage.setItem('multimart_user', JSON.stringify(user));
       setCurrentUser(user);
       return user;
@@ -63,8 +66,23 @@ export const AuthProvider = ({ children }) => {
   // Hàm xử lý Đăng xuất
   const logout = () => {
     localStorage.removeItem('multimart_token');
+    localStorage.removeItem('multimart_refresh_token');
     localStorage.removeItem('multimart_user');
     setCurrentUser(null);
+  };
+
+  // Làm mới thông tin người dùng hiện tại (sau khi cập nhật hồ sơ hoặc cộng điểm)
+  const refreshProfile = async () => {
+    try {
+      const res = await authApi.getCurrentUser();
+      if (res.data) {
+        localStorage.setItem('multimart_user', JSON.stringify(res.data));
+        setCurrentUser(res.data);
+      }
+      return res.data;
+    } catch (e) {
+      return null;
+    }
   };
 
   const isLoggedIn = !!currentUser;
@@ -78,6 +96,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    refreshProfile,
   };
 
   return (

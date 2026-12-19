@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -25,15 +25,20 @@ export const AuthModal = ({ isOpen, onClose, initialTab = 'login', onSuccess, on
     phone: '',
   });
 
+  useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+      setLoginForm({ email: '', password: '' });
+      setRegisterForm({ fullName: '', email: '', password: '', phone: '' });
+    }
+  }, [isOpen, initialTab]);
+
   if (!isOpen) return null;
 
-  // Điền nhanh tài khoản kiểm thử
-  const handleQuickFill = (type) => {
-    if (type === 'buyer') {
-      setLoginForm({ email: 'buyer@multimart.com', password: '123456' });
-    } else {
-      setLoginForm({ email: 'admin@multimart.com', password: 'admin123' });
-    }
+  // Điền nhanh tài khoản khách hàng kiểm thử
+  const handleQuickFillBuyer = () => {
+    setTab('login');
+    setLoginForm({ email: 'buyer@multimart.com', password: '123456' });
   };
 
   // Submit Login
@@ -98,25 +103,17 @@ export const AuthModal = ({ isOpen, onClose, initialTab = 'login', onSuccess, on
         </div>
 
         {/* Quick Demo Fill Box */}
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 space-y-1.5">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-center justify-between">
           <p className="font-bold flex items-center space-x-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-            <span>Điền nhanh tài khoản kiểm thử:</span>
+            <span>Tài khoản khách dùng thử:</span>
           </p>
-          <div className="flex items-center space-x-2">
-            <button 
-              type="button"
-              onClick={() => handleQuickFill('buyer')}
-              className="px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 font-semibold text-[11px] transition-colors">
-              👤 Buyer Test (Khách)
-            </button>
-            <button 
-              type="button"
-              onClick={() => handleQuickFill('admin')}
-              className="px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 font-semibold text-[11px] transition-colors">
-              🛡️ Admin Test (Quản trị)
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleQuickFillBuyer}
+            className="px-2.5 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 font-semibold text-[11px] transition-colors">
+            👤 Điền Buyer Test
+          </button>
         </div>
 
         {/* Login Form */}
